@@ -1,0 +1,9 @@
+services:
+  inventory-app:
+    build: .
+    container_name: cloud-inventory-4mh24ca015
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

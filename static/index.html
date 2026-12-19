@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud-Based Inventory Management</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --navy-start: #0f172a;
+      --navy-end: #1e293b;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+      --green-text: #166534;
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --red-soft: #fee2e2;
+      --red-row: #fef2f2;
+      --red-border: #fca5a5;
+      --red-text: #991b1b;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--navy-start), var(--navy-end));
+      color: #ffffff;
+      padding: 20px 26px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-sub {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-value.alert-count {
+      color: var(--red);
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      padding: 12px 18px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .alert-banner.healthy {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .alert-banner.warning {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-add {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-add:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-remove {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-remove:hover {
+      background: var(--red-dark);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+      padding: 8px 16px;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-dark);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.low-stock-row {
+      background-color: var(--red-row);
+    }
+
+    .pid {
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .qty-cell {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
+
+    .badge-low {
+      background: var(--red-soft);
+      color: var(--red-text);
+    }
+
+    .inline-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .num-input {
+      width: 56px;
+      padding: 5px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      text-align: center;
+      color: var(--text-primary);
+      background: #ffffff;
+    }
+
+    .num-input:focus,
+    .form-input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Two-column lower section */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 20px;
+    }
+
+    .form-body {
+      padding: 18px 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-input {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+
+    .log-empty {
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1000;
+      max-width: 440px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: var(--red);
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Cloud-Based Inventory Management</h1>
+        <div class="header-sub">DURGA PRASAD (4MH24CA015) &bull; Persistent SQLite Storage</div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>Connected &bull; Live Sync</span>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Products</div>
+        <div class="kpi-value" id="kpi-products">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Stock Units</div>
+        <div class="kpi-value" id="kpi-units">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Inventory Value</div>
+        <div class="kpi-value" id="kpi-value">&#8377;0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Low-Stock Alerts</div>
+        <div class="kpi-value alert-count" id="kpi-alerts">0</div>
+      </div>
+    </section>
+
+    <div id="alert-banner" class="alert-banner healthy">
+      <strong>All Stock Healthy:</strong> Every product is above its minimum threshold.
+    </div>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Inventory List &amp; Stock Control</div>
+        <button class="btn btn-secondary" onclick="loadInventory()">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product ID</th>
+              <th>Product Name</th>
+              <th>Price (&#8377;)</th>
+              <th>Quantity</th>
+              <th>Min Threshold</th>
+              <th>Status</th>
+              <th>Stock Update (Add / Remove)</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Add New Product</div>
+        </div>
+        <form class="form-body" id="add-product-form" onsubmit="createProduct(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="new-id">Product ID</label>
+              <input class="form-input" id="new-id" type="text" placeholder="e.g. PRD-011" required />
+            </div>
+            <div class="form-group">
+              <label for="new-price">Unit Price (&#8377;)</label>
+              <input class="form-input" id="new-price" type="number" step="0.01" min="0" placeholder="999.00" required />
+            </div>
+            <div class="form-group full">
+              <label for="new-name">Product Name</label>
+              <input class="form-input" id="new-name" type="text" placeholder="e.g. Wireless Presenter Remote" required />
+            </div>
+            <div class="form-group">
+              <label for="new-qty">Initial Quantity</label>
+              <input class="form-input" id="new-qty" type="number" min="0" value="10" required />
+            </div>
+            <div class="form-group">
+              <label for="new-thresh">Min Threshold</label>
+              <input class="form-input" id="new-thresh" type="number" min="0" value="5" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Product</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Stock Activity Log</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Product</th>
+                <th>Action</th>
+                <th>Change</th>
+                <th>New Qty</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody">
+              <tr><td colspan="5" class="log-empty">No stock activity recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let toastTimer = null;
+
+    function formatCurrency(val) {
+      return "\u20B9" + Number(val).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.className = "toast show" + (isError ? " error" : "");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 3600);
+    }
+
+    async function loadInventory() {
+      try {
+        const res = await fetch("/api/products");
+        const data = await res.json();
+        renderKPIs(data.summary);
+        renderAlertBanner(data.low_stock_alerts);
+        renderTable(data.products);
+        renderLogs(data.recent_logs || []);
+      } catch (err) {
+        showToast("Failed to load inventory data.", true);
+      }
+    }
+
+    function renderKPIs(summary) {
+      document.getElementById("kpi-products").textContent = summary.total_products;
+      document.getElementById("kpi-units").textContent = summary.total_units;
+      document.getElementById("kpi-value").textContent = formatCurrency(summary.total_value);
+      document.getElementById("kpi-alerts").textContent = summary.low_stock_count;
+    }
+
+    function renderAlertBanner(alerts) {
+      const banner = document.getElementById("alert-banner");
+      if (!alerts || alerts.length === 0) {
+        banner.className = "alert-banner healthy";
+        banner.innerHTML = "<strong>All Stock Healthy:</strong> Every product is above its minimum threshold.";
+        return;
+      }
+      const details = alerts
+        .map(p => `${escapeHtml(p.id)} (${escapeHtml(p.name)}: ${p.quantity} left, threshold ${p.min_threshold})`)
+        .join(" &bull; ");
+      banner.className = "alert-banner warning";
+      banner.innerHTML = `<strong>LOW-STOCK ALERT (${alerts.length}):</strong> ${details}`;
+    }
+
+    function renderTable(products) {
+      const tbody = document.getElementById("inventory-tbody");
+      tbody.innerHTML = products.map(p => {
+        const safeId = escapeHtml(p.id);
+        const safeName = escapeHtml(p.name);
+        const rowClass = p.low_stock ? "low-stock-row" : "";
+        const badge = p.low_stock
+          ? '<span class="badge badge-low">LOW STOCK</span>'
+          : '<span class="badge badge-ok">IN STOCK</span>';
+
+        return `
+          <tr class="${rowClass}">
+            <td class="pid">${safeId}</td>
+            <td>${safeName}</td>
+            <td class="num">${formatCurrency(p.price)}</td>
+            <td class="num qty-cell">${p.quantity}</td>
+            <td>
+              <div class="inline-control">
+                <input class="num-input" type="number" min="0" id="thresh-${safeId}" value="${p.min_threshold}" />
+                <button class="btn btn-secondary" onclick="updateThreshold('${safeId}')">Set</button>
+              </div>
+            </td>
+            <td>${badge}</td>
+            <td>
+              <div class="inline-control">
+                <input class="num-input" type="number" min="1" id="qty-${safeId}" value="1" />
+                <button class="btn btn-add" onclick="updateStock('${safeId}', 'add')">+ Add</button>
+                <button class="btn btn-remove" onclick="updateStock('${safeId}', 'remove')">- Remove</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderLogs(logs) {
+      const tbody = document.getElementById("logs-tbody");
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="log-empty">No stock activity recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map(log => {
+        const sign = log.delta > 0 ? `+${log.delta}` : `${log.delta}`;
+        return `
+          <tr>
+            <td class="num">${escapeHtml(log.created_at.replace(" UTC", ""))}</td>
+            <td class="pid">${escapeHtml(log.product_id)}</td>
+            <td>${escapeHtml(log.action)}</td>
+            <td class="num">${log.action === "THRESHOLD_UPDATE" ? escapeHtml(log.note) : sign}</td>
+            <td class="num">${log.new_qty}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function updateStock(id, operation) {
+      const amount = parseInt(document.getElementById(`qty-${id}`).value, 10);
+      if (!amount || amount <= 0) {
+        showToast("Enter a positive quantity", true);
+        return;
+      }
+      const res = await fetch(`/api/products/${encodeURIComponent(id)}/stock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ operation, amount })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Update failed", true);
+        return;
+      }
+      const p = data.product;
+      showToast(
+        `${p.id} updated to ${p.quantity} units${p.low_stock ? " \u2014 LOW STOCK ALERT!" : ""}`,
+        p.low_stock
+      );
+      loadInventory();
+    }
+
+    async function updateThreshold(id) {
+      const val = parseInt(document.getElementById(`thresh-${id}`).value, 10);
+      if (isNaN(val) || val < 0) {
+        showToast("Enter a non-negative threshold", true);
+        return;
+      }
+      const res = await fetch(`/api/products/${encodeURIComponent(id)}/threshold`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ min_threshold: val })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Threshold update failed", true);
+        return;
+      }
+      const p = data.product;
+      showToast(
+        `${p.id} threshold set to ${p.min_threshold}${p.low_stock ? " \u2014 LOW STOCK ALERT!" : ""}`,
+        p.low_stock
+      );
+      loadInventory();
+    }
+
+    async function createProduct(event) {
+      event.preventDefault();
+      const payload = {
+        id: document.getElementById("new-id").value.trim(),
+        name: document.getElementById("new-name").value.trim(),
+        price: parseFloat(document.getElementById("new-price").value),
+        quantity: parseInt(document.getElementById("new-qty").value, 10),
+        min_threshold: parseInt(document.getElementById("new-thresh").value, 10)
+      };
+
+      const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Could not create product", true);
+        return;
+      }
+      document.getElementById("add-product-form").reset();
+      document.getElementById("new-qty").value = "10";
+      document.getElementById("new-thresh").value = "5";
+      showToast(`Added product ${data.product.id} (${data.product.name})`);
+      loadInventory();
+    }
+
+    loadInventory();
+  </script>
+</body>
+</html>
